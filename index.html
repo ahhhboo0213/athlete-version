@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fight Weight Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #181818;
+    --surface2: #222;
+    --border: #2e2e2e;
+    --accent: #e8ff3c;
+    --red: #ff4c3c;
+    --green: #3cffa0;
+    --orange: #ffb03c;
+    --text: #f0f0f0;
+    --muted: #5a5a5a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 36px 20px 60px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,60,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,60,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header { margin-bottom: 32px; animation: fadeDown 0.5s ease both; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 12vw, 72px);
+    letter-spacing: 0.04em;
+    line-height: 0.88;
+  }
+
+  h1 em {
+    color: var(--accent);
+    font-style: normal;
+    display: block;
+  }
+
+  .desc {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.16s; }
+
+  .card-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Fields */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus { border-color: var(--accent); }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-bottom: 16px;
+  }
+
+  .btn:hover { background: #f0ff60; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  /* Output */
+  #output { display: none; }
+
+  .out-main {
+    background: rgba(232,255,60,0.05);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .out-main-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .out-main-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .out-main-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .out-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .out-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+
+  .out-stat-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .out-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .out-stat-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Risk badge */
+  .risk-bar {
+    border-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .risk-bar.low  { background: rgba(60,255,160,0.1); border: 1px solid rgba(60,255,160,0.3); color: var(--green); }
+  .risk-bar.mod  { background: rgba(255,176,60,0.1); border: 1px solid rgba(255,176,60,0.3); color: var(--orange); }
+  .risk-bar.high { background: rgba(255,76,60,0.1);  border: 1px solid rgba(255,76,60,0.3);  color: var(--red); }
+
+  .risk-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .low .risk-dot  { background: var(--green); }
+  .mod .risk-dot  { background: var(--orange); }
+  .high .risk-dot { background: var(--red); }
+
+  /* Constraint note */
+  .constraint-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    line-height: 1.6;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  #output.show { display: block; animation: popIn 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Combat Sports // Weight Class Tool</div>
+    <h1>Fight<em>Weight</em></h1>
+    <p class="desc">Enter your current stats to find your lowest safe weight class based on an evidence-informed three-step screening formula.</p>
+  </header>
+
+  <!-- Inputs -->
+  <div class="card">
+    <div class="card-title">Athlete Information</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Body Weight (lbs)</label>
+        <input id="weight" type="number" placeholder="e.g. 185" step="0.1">
+      </div>
+      <div class="field">
+        <label>Body Fat (%)</label>
+        <input id="bf" type="number" placeholder="e.g. 15" step="0.1">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Weeks Until Weigh-in</label>
+        <input id="weeks" type="number" placeholder="e.g. 12">
+      </div>
+      <div class="field">
+        <label>Sex</label>
+        <select id="sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Calculate + Output -->
+  <div class="card">
+    <div class="card-title">Result</div>
+    <button class="btn" onclick="calc()">Calculate My Weight Class</button>
+
+    <div id="output">
+
+      <div class="out-main">
+        <div>
+          <div class="out-main-label">Predicted Weigh-in</div>
+          <div class="out-main-val" id="predVal">—</div>
+          <div class="out-main-sub" id="predSub">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="out-main-label">Target Class</div>
+          <div class="out-main-val" id="classVal">—</div>
+          <div class="out-main-sub" id="classSub">—</div>
+        </div>
+      </div>
+
+      <div class="risk-bar" id="riskBar">
+        <div class="risk-dot"></div>
+        <span id="riskText">—</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// UFC weight classes (kg / lbs)
+const UFC_MALE = [
+  {kg:52.2,lbs:115,name:"Strawweight"},
+  {kg:56.7,lbs:125,name:"Flyweight"},
+  {kg:61.2,lbs:135,name:"Bantamweight"},
+  {kg:65.8,lbs:145,name:"Featherweight"},
+  {kg:70.3,lbs:155,name:"Lightweight"},
+  {kg:77.1,lbs:170,name:"Welterweight"},
+  {kg:83.9,lbs:185,name:"Middleweight"},
+  {kg:93.0,lbs:205,name:"Light Heavyweight"},
+  {kg:120.2,lbs:265,name:"Heavyweight"},
+];
+
+const UFC_FEMALE = [
+  {kg:47.6,lbs:105,name:"Atomweight"},
+  {kg:52.2,lbs:115,name:"Strawweight"},
+  {kg:56.7,lbs:125,name:"Flyweight"},
+  {kg:61.2,lbs:135,name:"Bantamweight"},
+  {kg:65.8,lbs:145,name:"Featherweight"},
+];
+
+function lbs(kg){ return Math.round(kg * 2.2046); }
+function fmt(kg){ return kg.toFixed(1) + " kg (" + lbs(kg) + " lbs)"; }
+
+function calc() {
+  const wLbs = +document.getElementById('weight').value;
+  const bf   = +document.getElementById('bf').value;
+  const weeks= +document.getElementById('weeks').value;
+  const sex  = document.getElementById('sex').value;
+
+  if (!wLbs || !bf || !weeks) {
+    alert('Please fill in all fields.');
+    return;
+  }
+
+  const w = wLbs / 2.2046; // convert to kg
+
+  // Parameters
+  const rate  = 0.01;                           // 1%/week compounded
+  const minBF = sex === 'female' ? 0.18 : 0.05; // athlete BF floor
+
+  const lean = w * (1 - bf / 100);
+
+  // Step 1 — compound weekly reduction
+  const timeLimit = w * Math.pow(1 - rate, weeks);
+  const bfLimit   = lean / (1 - minBF);
+  const baseline  = Math.max(timeLimit, bfLimit);
+
+  const activeConstraint = bfLimit > timeLimit ? 'bf' : 'time';
+
+  // Step 2 — fixed lower end: 1% glycogen + 0.5% GI + 2% water = 3.5%
+  const acuteCut = 0.035;
+
+  // Step 3
+  const predicted = baseline * (1 - acuteCut);
+
+  // Find weight class
+  const classes = sex === 'female' ? UFC_FEMALE : UFC_MALE;
+  let selected  = classes.find(c => c.kg >= predicted);
+  let overMax   = false;
+  if (!selected) { selected = classes[classes.length - 1]; overMax = true; }
+
+  // Risk assessment
+  let risk, riskMsg;
+  const totalCutPct = ((w - predicted) / w) * 100;
+
+  if (overMax) {
+    risk = 'high';
+    riskMsg = '⛔ Cut not feasible';
+  } else if (totalCutPct > 10) {
+    risk = 'mod';
+    riskMsg = '⚠ Large cut — monitor recovery';
+  } else {
+    risk = 'low';
+    riskMsg = '✓ Plan is feasible';
+  }
+
+  // Render
+  document.getElementById('predVal').textContent  = lbs(predicted) + ' lbs';
+  document.getElementById('predSub').textContent  = predicted.toFixed(1) + ' kg';
+  document.getElementById('classVal').textContent = selected.lbs + ' lbs';
+  document.getElementById('classSub').textContent = selected.kg + ' kg — ' + selected.name;
+
+  const rb = document.getElementById('riskBar');
+  rb.className = 'risk-bar ' + risk;
+  document.getElementById('riskText').textContent = riskMsg;
+
+  const out = document.getElementById('output');
+  out.className = '';
+  void out.offsetWidth;
+  out.className = 'show';
+}
+</script>
+</body>
+</html>
